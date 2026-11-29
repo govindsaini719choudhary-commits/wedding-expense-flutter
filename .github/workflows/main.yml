@@ -1,0 +1,35 @@
+name: Build Wedding Expense Manager APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate Android platform files without overwriting app source
+        run: |
+          flutter create --platforms=android --org com.example --project-name wedding_expense_manager /tmp/wedding_android
+          cp -R /tmp/wedding_android/android ./android
+      - name: Get packages
+        run: flutter pub get
+      - name: Build release APK
+        run: flutter build apk --release
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Wedding-Expense-Manager-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
